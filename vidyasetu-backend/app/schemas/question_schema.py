@@ -94,6 +94,18 @@ class QuestionPublicResponse(BaseModel):
         if isinstance(data, dict):
             # Ensure correct_answer is never present in public response
             data.pop("correct_answer", None)
+            probes = data.get("diagnostic_probes")
+            if isinstance(probes, dict):
+                sanitized_probes = {}
+                for p_key, p_val in probes.items():
+                    if isinstance(p_val, dict):
+                        p_copy = dict(p_val)
+                        p_copy.pop("correct_answer", None)
+                        p_copy.pop("answer_key", None)
+                        sanitized_probes[p_key] = p_copy
+                    else:
+                        sanitized_probes[p_key] = p_val
+                data["diagnostic_probes"] = sanitized_probes
             rec = data.get("recovery_practice_questions")
             if isinstance(rec, list):
                 sanitized = []

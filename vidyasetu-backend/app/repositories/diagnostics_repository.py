@@ -12,6 +12,12 @@ async def create_diagnostic_record(
     """Inserts a diagnostic analysis record deduplicated via $setOnInsert upsert on analysis_id."""
     collection = db[COLLECTION_DIAGNOSTIC_ANALYSIS]
 
+    snapshot_dict = (
+        doc.student_parameters_snapshot.model_dump()
+        if hasattr(doc.student_parameters_snapshot, "model_dump")
+        else dict(doc.student_parameters_snapshot)
+    )
+
     insert_payload = {
         "_id": doc.analysis_id,
         "analysis_id": doc.analysis_id,
@@ -19,7 +25,7 @@ async def create_diagnostic_record(
         "question_id": doc.question_id,
         "attempt_data": doc.attempt_data,
         "probe_loop_evidence": doc.probe_loop_evidence,
-        "student_parameters_snapshot": doc.student_parameters_snapshot,
+        "student_parameters_snapshot": snapshot_dict,
         "intervention_and_language_output": doc.intervention_and_language_output,
         "recovery_assessment": doc.recovery_assessment,
         "execution_source": doc.execution_source,

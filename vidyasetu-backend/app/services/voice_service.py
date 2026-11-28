@@ -22,13 +22,14 @@ MAX_KEYTERM_LENGTH = 64
 def get_sarvam_client() -> AsyncSarvamAI:
     """Retrieves or initializes the cached AsyncSarvamAI client."""
     global _sarvam_client
+    if _sarvam_client is not None:
+        return _sarvam_client
     if not settings.SARVAM_API_KEY or not settings.SARVAM_API_KEY.strip():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Sarvam AI service is unconfigured or unavailable. Missing SARVAM_API_KEY.",
         )
-    if _sarvam_client is None:
-        _sarvam_client = AsyncSarvamAI(api_subscription_key=settings.SARVAM_API_KEY)
+    _sarvam_client = AsyncSarvamAI(api_subscription_key=settings.SARVAM_API_KEY)
     return _sarvam_client
 
 

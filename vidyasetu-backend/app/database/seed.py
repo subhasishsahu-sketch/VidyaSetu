@@ -47,6 +47,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "ଜାତୀୟ ବିକାଶ ପରିଷଦ"},
                     {"key": "D", "text": "ନିର୍ବାଚନ ଆୟୋଗ"},
                 ],
+                "correct_answer": "B",
             },
             "untimed_retry": {
                 "question_text": "In 1950, what was the name of the commission established to coordinate India's balanced economic growth through Five Year Plans?",
@@ -56,6 +57,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Pay Commission"},
                     {"key": "D", "text": "NITI Aayog"},
                 ],
+                "correct_answer": "B",
             },
             "prerequisite_probe": {
                 "question_text": "What type of economic model did post-independence India adopt where both public (government) and private sectors co-exist?",
@@ -65,6 +67,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Pure Socialist Economy"},
                     {"key": "D", "text": "Feudal Economy"},
                 ],
+                "correct_answer": "B",
             },
             "transfer_probe": {
                 "scenario": "During 1951-1956, multi-purpose river valley projects like Hirakud and Bhakra Nangal were constructed to boost agriculture and irrigation.",
@@ -75,6 +78,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Third Five Year Plan"},
                     {"key": "D", "text": "Fourth Five Year Plan"},
                 ],
+                "correct_answer": "A",
             },
             "explain_back": {
                 "prompt": "Why did India's leadership establish the Planning Commission in 1950 instead of relying purely on free market forces?",
@@ -84,6 +88,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "To collect higher customs duties on foreign goods"},
                     {"key": "D", "text": "To replace parliamentary elections with central planning"},
                 ],
+                "correct_answer": "A",
             },
         },
         "recovery_practice_questions": [
@@ -124,6 +129,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "ସିମଲା ଚୁକ୍ତି"},
                     {"key": "D", "text": "ଦିଲ୍ଲୀ ଡ୍ରାଫ୍ଟ"},
                 ],
+                "correct_answer": "B",
             },
             "untimed_retry": {
                 "question_text": "What official document did princely rulers sign to surrender defense, foreign affairs, and communications to the Indian Union?",
@@ -133,6 +139,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Government of India Act"},
                     {"key": "D", "text": "Indian Independence Act"},
                 ],
+                "correct_answer": "B",
             },
             "prerequisite_probe": {
                 "question_text": "Who was the first Deputy Prime Minister and Home Minister of independent India responsible for integrating princely states?",
@@ -142,6 +149,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Subhas Chandra Bose"},
                     {"key": "D", "text": "Harekrushna Mahatab"},
                 ],
+                "correct_answer": "B",
             },
             "transfer_probe": {
                 "scenario": "In Odisha, 25 out of 26 Garhjat princely states merged with the state administration on January 1, 1948.",
@@ -152,6 +160,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Ranpur"},
                     {"key": "D", "text": "Dhenkanal"},
                 ],
+                "correct_answer": "B",
             },
             "explain_back": {
                 "prompt": "What incentive was granted to princely rulers in exchange for surrendering their administrative sovereignty to India?",
@@ -161,6 +170,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Exemption from all federal laws"},
                     {"key": "D", "text": "Ownership of all military equipment"},
                 ],
+                "correct_answer": "A",
             },
         },
         "recovery_practice_questions": [
@@ -201,6 +211,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "ସମତଳ ଦର୍ପଣ (Plane Mirror)"},
                     {"key": "D", "text": "ଦ୍ୱି-ଅବତଳ ଲେନ୍ସ"},
                 ],
+                "correct_answer": "B",
             },
             "untimed_retry": {
                 "question_text": "Why do convex mirrors provide drivers with a much wider field of view compared to plane mirrors?",
@@ -210,6 +221,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Because they invert distant objects"},
                     {"key": "D", "text": "Because they have zero focal length"},
                 ],
+                "correct_answer": "A",
             },
             "prerequisite_probe": {
                 "question_text": "According to the laws of reflection of light, what is the relationship between the angle of incidence (i) and the angle of reflection (r)?",
@@ -219,6 +231,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Angle of incidence is half of angle of reflection"},
                     {"key": "D", "text": "They are perpendicular to each other"},
                 ],
+                "correct_answer": "B",
             },
             "transfer_probe": {
                 "scenario": "A dentist needs to inspect a decayed tooth cavity and requires a magnified, upright virtual image of the tooth.",
@@ -229,6 +242,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Plane Mirror"},
                     {"key": "D", "text": "Cylindrical Mirror"},
                 ],
+                "correct_answer": "A",
             },
             "explain_back": {
                 "prompt": "How does the nature of reflection change between smooth polished surfaces and rough unpolished walls?",
@@ -238,6 +252,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Specular reflection only occurs in vacuum"},
                     {"key": "D", "text": "Both surfaces absorb 100% of incident rays"},
                 ],
+                "correct_answer": "A",
             },
         },
         "recovery_practice_questions": [
@@ -278,6 +293,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "R = f / 2"},
                     {"key": "D", "text": "R = 4f"},
                 ],
+                "correct_answer": "B",
             },
             "untimed_retry": {
                 "question_text": "If a concave mirror has a radius of curvature of 30 cm, what is its focal length?",
@@ -287,6 +303,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "60 cm"},
                     {"key": "D", "text": "7.5 cm"},
                 ],
+                "correct_answer": "B",
             },
             "prerequisite_probe": {
                 "question_text": "What is the geometric center of the reflecting spherical surface called?",
@@ -296,6 +313,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Center of Curvature"},
                     {"key": "D", "text": "Aperture"},
                 ],
+                "correct_answer": "B",
             },
             "transfer_probe": {
                 "scenario": "A student measures the focal length of a convex shaving mirror to be 10 cm.",
@@ -306,6 +324,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "10 cm"},
                     {"key": "D", "text": "40 cm"},
                 ],
+                "correct_answer": "B",
             },
             "explain_back": {
                 "prompt": "Why do parallel rays close to the principal axis converge at exactly halfway between the pole and center of curvature?",
@@ -315,6 +334,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Due to atmospheric refraction"},
                     {"key": "D", "text": "Because the focal point is defined arbitrarily"},
                 ],
+                "correct_answer": "A",
             },
         },
         "recovery_practice_questions": [
@@ -355,6 +375,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "ବୈତରଣୀ (Baitarani)"},
                     {"key": "D", "text": "ଋଷିକୁଲ୍ୟା (Rushikulya)"},
                 ],
+                "correct_answer": "B",
             },
             "untimed_retry": {
                 "question_text": "Which is the longest major earthen dam in India built across the Mahanadi River near Sambalpur?",
@@ -364,6 +385,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Tehri Dam"},
                     {"key": "D", "text": "Sardar Sarovar Dam"},
                 ],
+                "correct_answer": "B",
             },
             "prerequisite_probe": {
                 "question_text": "What is the primary natural reason river valley projects are classified as 'multipurpose'?",
@@ -373,6 +395,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "They stop rainfall completely"},
                     {"key": "D", "text": "They are exclusively used for industrial dumping"},
                 ],
+                "correct_answer": "B",
             },
             "transfer_probe": {
                 "scenario": "In ancient Kalinga (historic Odisha), sophisticated water-management and canal-irrigation networks were recorded in epigraphical inscriptions.",
@@ -383,6 +406,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "Samudragupta"},
                     {"key": "D", "text": "Kapilendra Deva"},
                 ],
+                "correct_answer": "B",
             },
             "explain_back": {
                 "prompt": "How did ancient Indian hydraulic engineers adapt water harvesting methods to regional topography?",
@@ -392,6 +416,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
                     {"key": "C", "text": "By importing fresh water from neighboring countries"},
                     {"key": "D", "text": "By drying out wetland ecosystems"},
                 ],
+                "correct_answer": "A",
             },
         },
         "recovery_practice_questions": [

@@ -1,6 +1,7 @@
 """Language Intelligence routes for Tri-Lingual RAG and student language progression."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from app.agents.why_engine import _select_relevant_chunk
 from app.database.mongodb import get_database
 from app.repositories import progress_repository, rag_repository, students_repository
 from app.schemas.diagnostic_schema import (
@@ -50,11 +51,11 @@ async def explain_concept(
             db, request.subject, request.chapter_name
         )
         if chunks:
-            chunk_doc = chunks[0]
+            chunk_doc = _select_relevant_chunk(chunks, request.text)
     elif request.subject:
         chunks = await rag_repository.get_chunks_by_subject(db, request.subject)
         if chunks:
-            chunk_doc = chunks[0]
+            chunk_doc = _select_relevant_chunk(chunks, request.text)
 
     if not chunk_doc:
         chunk_doc = {

@@ -5,6 +5,16 @@ from app.database.collections import get_questions_collection
 PUBLIC_QUESTION_PROJECTION = {
     "correct_answer": 0,
     "recovery_practice_questions.answer_key": 0,
+    "diagnostic_probes.language_probe.correct_answer": 0,
+    "diagnostic_probes.language_probe.answer_key": 0,
+    "diagnostic_probes.untimed_retry.correct_answer": 0,
+    "diagnostic_probes.untimed_retry.answer_key": 0,
+    "diagnostic_probes.prerequisite_probe.correct_answer": 0,
+    "diagnostic_probes.prerequisite_probe.answer_key": 0,
+    "diagnostic_probes.transfer_probe.correct_answer": 0,
+    "diagnostic_probes.transfer_probe.answer_key": 0,
+    "diagnostic_probes.explain_back.correct_answer": 0,
+    "diagnostic_probes.explain_back.answer_key": 0,
 }
 
 

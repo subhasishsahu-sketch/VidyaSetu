@@ -47,6 +47,57 @@ class WhyEngineState(TypedDict, total=False):
     recovery_result: Optional[RecoverySubmitResponse]
 
 
+# Fields that must NEVER be sent to the student in a probe payload
+_PROBE_SENSITIVE_KEYS: frozenset = frozenset({"correct_answer", "answer_key"})
+
+
+def _sanitize_probe(probe_key: str, probe_content: Dict[str, Any]) -> Dict[str, Any]:
+    """Strips answer-key fields from a probe dict before sending it to the client."""
+    return {
+        "probe_type": probe_key,
+        **{k: v for k, v in probe_content.items() if k not in _PROBE_SENSITIVE_KEYS},
+    }
+
+
+def _select_relevant_chunk(
+    chunks: List[Dict[str, Any]], query_text: str
+) -> Optional[Dict[str, Any]]:
+    """Selects the chapter chunk with highest lexical overlap against query_text.
+
+    Excludes appended '(Terms: ...)' metadata and maps matched English terms to
+    their Odia equivalents so Odia textbook body text scores accurately.
+    """
+    if not chunks:
+        return None
+    q_lower = query_text.lower()
+    tokens = {tok for tok in q_lower.split() if len(tok) >= 3}
+
+    # Collect Odia translations for any English glossary terms mentioned in query_text
+    odia_targets: List[str] = []
+    for chunk in chunks:
+        for t in chunk.get("important_english_terms") or []:
+            if isinstance(t, dict):
+                eng = str(t.get("english_term", "")).strip().lower()
+                odia = str(t.get("odia_meaning", "")).strip().lower()
+                if eng and odia and eng in q_lower:
+                    odia_targets.append(odia)
+    odia_set = set(odia_targets)
+
+    if not tokens and not odia_set:
+        return chunks[0]
+
+    def _score(chunk: Dict[str, Any]) -> int:
+        body = language_service._strip_embedding_artifacts(str(chunk.get("chunk_text", ""))).lower()
+        ref = chunk.get("grounded_reference") or {}
+        heading = str(ref.get("section_heading", "")).lower()
+        haystack = f"{heading} {body}"
+        tok_hits = sum(1 for tok in tokens if tok in haystack)
+        odia_hits = sum(3 for odia in odia_set if odia in haystack)
+        return tok_hits + odia_hits
+
+    return max(chunks, key=_score)
+
+
 async def node_attempt(state: WhyEngineState) -> Dict[str, Any]:
     """Step A: Grades initial answer, builds 7-parameter snapshot, ranks hypotheses, selects probe."""
     db = state["db"]
@@ -130,7 +181,7 @@ async def node_attempt(state: WhyEngineState) -> Dict[str, Any]:
     probes_dict = question.diagnostic_probes.model_dump()
     probe_key = top_hypothesis.recommended_probe
     probe_content = probes_dict.get(probe_key) or probes_dict.get("untimed_retry") or {}
-    selected_probe = {"probe_type": probe_key, **probe_content}
+    selected_probe = _sanitize_probe(probe_key, probe_content)
 
     # 7. Persist initial diagnostic event document in MongoDB
     doc = DiagnosticAnalysisDocument(
@@ -167,6 +218,9 @@ async def node_probe_response(state: WhyEngineState) -> Dict[str, Any]:
     record = await diagnostics_repository.get_diagnostic_record(db, req.analysis_id)
     if not record:
         raise ValueError(f"Diagnostic record {req.analysis_id} not found")
+
+    if record.get("attempt_data", {}).get("is_correct") is True:
+        raise ValueError(f"Diagnostic record {req.analysis_id} already passed; probes not required")
 
     question_doc = await questions_repository.get_question_by_id_internal(db, record["question_id"])
     if not question_doc:
@@ -231,17 +285,15 @@ async def node_probe_response(state: WhyEngineState) -> Dict[str, Any]:
         next_probe_content = None
         for hypo in ranked_hypotheses:
             if hypo.recommended_probe not in probes_tried and hypo.recommended_probe in probes_dict:
-                next_probe_content = {
-                    "probe_type": hypo.recommended_probe,
-                    **probes_dict[hypo.recommended_probe],
-                }
+                next_probe_content = _sanitize_probe(
+                    hypo.recommended_probe, probes_dict[hypo.recommended_probe]
+                )
                 break
 
         if not next_probe_content:
-            next_probe_content = {
-                "probe_type": "explain_back",
-                **probes_dict.get("explain_back", {}),
-            }
+            next_probe_content = _sanitize_probe(
+                "explain_back", probes_dict.get("explain_back", {})
+            )
 
         await diagnostics_repository.append_probe_evidence(db, req.analysis_id, evidence_item)
 
@@ -257,18 +309,28 @@ async def node_probe_response(state: WhyEngineState) -> Dict[str, Any]:
         return {"probe_result": res}
 
     # Diagnosis confirmed!
-    confirmed_hypo_name = top_hypo.hypothesis if top_hypo else "conceptual_misunderstanding"
+    probe_hypothesis_map = {
+        "language_probe": "language_barrier",
+        "prerequisite_probe": "prerequisite_gap",
+        "transfer_probe": "conceptual_misunderstanding",
+    }
     if not is_diagnosis_supported and not is_probe_successful:
         confirmed_hypo_name = "conceptual_misunderstanding"
+    elif req.probe_type in probe_hypothesis_map:
+        confirmed_hypo_name = probe_hypothesis_map[req.probe_type]
+    else:
+        confirmed_hypo_name = top_hypo.hypothesis if top_hypo else "conceptual_misunderstanding"
 
-    # Retrieve grounded textbook chunk from rag_textbook_vectors
+    # Retrieve best-matching grounded textbook chunk from rag_textbook_vectors
     chunks = await rag_repository.get_chunks_by_chapter(
         db, question.subject, question.chapter_name
     )
     if not chunks:
         chunks = await rag_repository.get_chunks_by_subject(db, question.subject)
 
-    chunk_doc = chunks[0] if chunks else {
+    chunk_doc = _select_relevant_chunk(
+        chunks, f"{question.concept_name} {question.question_text}"
+    ) or {
         "chunk_text": question.question_text,
         "important_english_terms": [],
         "grounded_reference": {
@@ -333,10 +395,46 @@ async def node_recovery(state: WhyEngineState) -> Dict[str, Any]:
     if not record:
         raise ValueError(f"Diagnostic record {req.analysis_id} not found")
 
+    if record.get("attempt_data", {}).get("is_correct") is True:
+        raise ValueError(f"Diagnostic record {req.analysis_id} already passed; recovery not required")
+
     question_doc = await questions_repository.get_question_by_id_internal(db, record["question_id"])
     if not question_doc:
         raise ValueError(f"Question {record['question_id']} not found")
     question = QuestionInternal(**question_doc)
+
+    # Idempotency guard: prevent double mastery boost if recovery already recorded
+    existing_recovery = record.get("recovery_assessment")
+    if isinstance(existing_recovery, dict) and existing_recovery:
+        student_id = record["student_id"]
+        progress_doc = await progress_repository.get_chapter_progress(
+            db, student_id, question.chapter_name
+        )
+        student_doc = await students_repository.get_student_by_id(db, student_id)
+        updated_scores = {
+            "concept_understanding": float(progress_doc.get("concept_understanding", 50.0)) if progress_doc else 50.0,
+            "english_comprehension": float(progress_doc.get("english_comprehension", 50.0)) if progress_doc else 50.0,
+            "time_management": float(progress_doc.get("time_management", 50.0)) if progress_doc else 50.0,
+            "prerequisite_understanding": float(progress_doc.get("prerequisite_understanding", 50.0)) if progress_doc else 50.0,
+            "confidence_level": float(progress_doc.get("confidence_level", 50.0)) if progress_doc else 50.0,
+            "overall_mastery": float(progress_doc.get("overall_mastery", 50.0)) if progress_doc else 50.0,
+        }
+        res = RecoverySubmitResponse(
+            analysis_id=req.analysis_id,
+            is_correct=bool(existing_recovery.get("is_correct", False)),
+            has_student_improved=bool(existing_recovery.get("has_student_improved", False)),
+            updated_scores=updated_scores,
+            recommended_next_task=(student_doc.get("recommended_next_task") if student_doc else None)
+            or mastery_service.build_recommended_next_task(
+                student_id=student_id,
+                subject=question.subject,
+                chapter_name=question.chapter_name,
+                concept_name=question.concept_name,
+                root_cause=record.get("confirmed_hypothesis") or "conceptual_misunderstanding",
+                overall_mastery=updated_scores["overall_mastery"],
+            ),
+        )
+        return {"recovery_result": res}
 
     # Locate matching recovery question
     target_rec = None
